@@ -93,15 +93,49 @@ export function mountAddressing(root,variant=1){
 export function mountPractice(scope=document){
   const picker=scope.querySelector('[data-ipv4-variant]');
   if(!picker){scope.querySelectorAll('[data-ipv4-answers]').forEach(root=>mountAddressing(root));return;}
+  if(picker.dataset.practiceMounted)return;picker.dataset.practiceMounted='true';
   const parseVariant=value=>/^\d+$/.test(value??'')&&Number(value)>=1&&Number(value)<=VARIANT_COUNT?String(Number(value)):'1';
-  picker.value=parseVariant(new URL(window.location.href).searchParams.get('variant'));
+  const storageKey=`ipv4-practice:v1:${window.location.pathname}`;
+  let saved={variant:'1',drafts:{}},activeVariant=null;
+  try{
+    const data=JSON.parse(window.localStorage.getItem(storageKey));
+    if(data&&typeof data==='object'&&data.drafts&&typeof data.drafts==='object')saved={variant:parseVariant(data.variant),drafts:data.drafts};
+  }catch{/* Storage may be unavailable; keep drafts in memory for this page. */}
+  picker.value=parseVariant(new URL(window.location.href).searchParams.get('variant')??saved.variant);
+  function persist(){try{window.localStorage.setItem(storageKey,JSON.stringify(saved));}catch{/* Navigation still preserves the in-memory drafts. */}}
+  function forms(){return [...scope.querySelectorAll('[data-ipv4-answers] form')];}
+  function saveDraft(){
+    if(activeVariant===null)return;
+    saved.variant=String(activeVariant);
+    saved.drafts[activeVariant]={conditions:JSON.stringify(variantSettings(activeVariant)),forms:forms().map(form=>Object.fromEntries([...form.querySelectorAll('input,select')].map(control=>[control.name,control.value])))};
+    persist();
+  }
+  function syncLinks(){
+    const current=new URL(window.location.href);
+    for(const link of scope.querySelectorAll('a[href]')){
+      const target=new URL(link.getAttribute('href'),current);
+      if(target.origin===current.origin&&target.pathname===current.pathname&&target.hash){
+        target.searchParams.set('variant',String(activeVariant));link.setAttribute('href',target.href);
+      }
+    }
+  }
   function update(){
     const variant=Number(picker.value),s=variantSettings(variant);
+    if(variant===activeVariant){syncLinks();return;}
+    saveDraft();activeVariant=variant;
     renderConditions(scope,s);
     scope.querySelectorAll('[data-ipv4-answers]').forEach(root=>{
       root.replaceChildren();delete root.dataset.mounted;mountAddressing(root,variant);
     });
+    const draft=saved.drafts[variant];
+    if(draft?.conditions===JSON.stringify(s)&&Array.isArray(draft.forms))forms().forEach((form,i)=>{
+      for(const control of form.querySelectorAll('input,select')){
+        const value=draft.forms[i]?.[control.name];
+        if(typeof value==='string'&&(control.tagName!=='SELECT'||[...control.options].some(option=>option.value===value)))control.value=value;
+      }
+    });
     scope.querySelector('[data-ipv4-variant-status]').textContent=`Вариант ${variant} из ${VARIANT_COUNT}.`;
+    syncLinks();saveDraft();
   }
   picker.addEventListener('change',()=>{
     const next=new URL(window.location.href);next.searchParams.set('variant',picker.value);
@@ -110,6 +144,11 @@ export function mountPractice(scope=document){
   window.addEventListener('popstate',()=>{
     picker.value=parseVariant(new URL(window.location.href).searchParams.get('variant'));update();
   });
+  // Quarto rewrites section URLs on startup. Refresh their variant immediately before navigation too.
+  scope.addEventListener('click',event=>{if(event.target.closest?.('a[href]'))syncLinks();},true);
+  for(const event of ['input','change'])scope.addEventListener(event,event=>{if(event.target.closest?.('[data-ipv4-answers]'))saveDraft();});
+  scope.addEventListener('reset',event=>{if(event.target.closest?.('[data-ipv4-answers]'))queueMicrotask(saveDraft);});
+  window.addEventListener('pagehide',saveDraft);
   update();
 }
 mountPractice();
