@@ -1,0 +1,31 @@
+.frequency-translation { --ft-tone-2: #3569b7; border: 1px solid var(--line); border-radius: .4rem; padding: 1rem; margin: 1rem 0; }
+.quarto-dark .frequency-translation { --ft-tone-2: #83a9f2; }
+.ft-controls { display: grid; grid-template-columns: auto minmax(120px,1fr) 5rem; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+.ft-controls label { font-weight: 650; }
+.ft-controls input { accent-color: var(--accent); }
+.ft-controls input[type="number"] { width: 100%; padding: .3rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: .25rem; }
+.ft-controls input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.ft-scroll { overflow-x: auto; margin: .8rem 0; border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+.frequency-translation svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.frequency-translation svg text { fill: var(--ink); font: 16px system-ui, sans-serif; }
+.frequency-translation svg .ft-row-title { font-weight: 650; }
+.frequency-translation svg .ft-caption { font-size: 14px; fill: var(--muted); }
+.frequency-translation svg .ft-times { font-size: 30px; }
+.ft-wire { fill: none; stroke: var(--accent); stroke-width: 2; }
+.ft-mixer { fill: var(--surface-alt); stroke: var(--accent); stroke-width: 2; }
+.ft-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.ft-axis { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.ft-wave { fill: none; stroke-width: 2; }
+.ft-baseband { stroke: var(--accent); }
+.ft-oscillator, .ft-carrier { stroke: var(--focus); }
+.ft-transmitted { stroke: var(--ft-tone-2); }
+.ft-stem { stroke-width: 3; }
+.ft-tone-0 { fill: var(--accent); stroke: var(--accent); }
+.ft-tone-1 { fill: var(--ft-tone-2); stroke: var(--ft-tone-2); }
+.frequency-translation svg .ft-tone-0 text { fill: var(--accent); stroke: none; }
+.frequency-translation svg .ft-tone-1 text { fill: var(--ft-tone-2); stroke: none; }
+.ft-band { fill: var(--accent-soft); }
+.ft-center { stroke: var(--focus); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.frequency-translation svg .ft-center-label { fill: var(--focus); font-size: 14px; }
+.ft-summary { margin: .8rem 0 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 600px) { .ft-controls { grid-template-columns: minmax(0,1fr) 5rem; } .ft-controls label { grid-column: 1/-1; } .frequency-translation { padding: .65rem; } }

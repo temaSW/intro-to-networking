@@ -1,0 +1,17 @@
+.binary-keying { --bk-output: #3569b7; padding: 1rem; margin: 1rem 0; border: 1px solid var(--line); border-radius: .4rem; }
+.quarto-dark .binary-keying { --bk-output: #83a9f2; }
+.bk-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.bk-controls > span { font-weight: 650; }
+.bk-bit-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
+.bk-bit-buttons button { min-width: 2rem; min-height: 2rem; border: 1px solid var(--accent); border-radius: .25rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 650; }
+.bk-bit-buttons button[aria-pressed="true"] { background: var(--accent-soft); }
+.bk-bit-buttons button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.bk-conditions { margin: .75rem 0; color: var(--muted); font-size: .9rem; }
+.bk-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+.binary-keying svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.binary-keying svg text { fill: var(--ink); font: 16px system-ui, sans-serif; }
+.binary-keying svg .bk-name, .binary-keying svg .bk-bit { font-weight: 700; }
+.bk-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.bk-axis { fill: none; stroke: var(--muted); stroke-width: 1; }
+.bk-signal { fill: none; stroke: var(--bk-output); stroke-width: 2; }
+@media (max-width: 600px) { .binary-keying { padding: .65rem; } }
