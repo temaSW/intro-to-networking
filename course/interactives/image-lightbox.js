@@ -39,6 +39,24 @@ if (main) {
       stage.append(image);
     } else {
       const clone = figure.cloneNode(true);
+      // The dialog lives outside the widget: inherited variables and ancestor
+      // selectors no longer apply. Preserve the current SVG paint and text.
+      const properties = [
+        'color', 'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width',
+        'stroke-opacity', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap',
+        'stroke-linejoin', 'stroke-miterlimit', 'opacity', 'font-family',
+        'font-size', 'font-weight', 'font-style', 'font-variant', 'letter-spacing',
+        'word-spacing', 'text-anchor', 'dominant-baseline', 'visibility',
+        'paint-order', 'vector-effect',
+      ];
+      const sources = [figure, ...figure.querySelectorAll('*')];
+      const targets = [clone, ...clone.querySelectorAll('*')];
+      sources.forEach((source, index) => {
+        const computed = getComputedStyle(source);
+        properties.forEach(property => {
+          targets[index].style.setProperty(property, computed.getPropertyValue(property));
+        });
+      });
       clone.classList.remove("zoomable-image");
       clone.removeAttribute("tabindex");
       clone.setAttribute("role", "img");

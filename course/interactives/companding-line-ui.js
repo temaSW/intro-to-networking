@@ -42,14 +42,14 @@ function waveSvg(model, rows) {
   const body = rows.map(([label,key],r)=>{
     const values = model[key];
     const center = 50+r*rowH, scale=18;
-    const cells = values.map(v => Array.isArray(v)?v:[v.level,v.level]);
+    const cells = values.map(v => Array.isArray(v)?v:v.halves);
     let path = `M ${left} ${center-cells[0][0]*scale}`;
     cells.forEach(([a,b],i)=>{
       const x=left+i*cell, mid=x+cell/2, end=x+cell;
       path += ` L ${mid} ${center-a*scale} L ${mid} ${center-b*scale} L ${end} ${center-b*scale}`;
       if (i+1<cells.length) path += ` L ${end} ${center-cells[i+1][0]*scale}`;
     });
-    const markers= key==='hdb' ? values.map((v,i)=>v.marker?`<text class="marker" x="${left+(i+.5)*cell}" y="${center-24}" text-anchor="middle">${v.marker}</text>`:'').join('') : '';
+    const markers= key==='hdb' ? values.map((v,i)=>v.marker?`<text class="marker" x="${left+(i+.25)*cell}" y="${center-24}" text-anchor="middle">${v.marker}</text>`:'').join('') : '';
     return `<text x="4" y="${center+4}">${esc(label)}</text><line class="zero" x1="${left}" x2="${width-16}" y1="${center}" y2="${center}"/><path d="${path}" fill="none" stroke="currentColor" stroke-width="2.5"/>${markers}`;
   }).join('');
   return `<div class="line-wave-scroll"><svg viewBox="0 0 ${width} ${height}" style="min-width:${Math.max(760,width)}px" role="img" aria-label="Временные диаграммы для последовательности ${model.bits}. B и V отмечают замены HDB-3">${grid}${header}${body}</svg></div>`;

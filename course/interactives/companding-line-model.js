@@ -64,5 +64,8 @@ export function lineCodes(input, maxBits = 64) {
       }
     }
   }
-  return {bits, nrz, rz, amiNrz, amiRz, hdb, manchester};
+  // HDB-3 pulse shaping: a nominal half-bit mark, then return to zero.
+  // Keep the symbolic level/marker separate from its physical pulse shape.
+  return {bits, nrz, rz, amiNrz, amiRz,
+    hdb: hdb.map(cell => ({...cell, halves: [cell.level, 0]})), manchester};
 }

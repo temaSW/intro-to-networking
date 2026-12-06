@@ -5,6 +5,35 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_sampled_tone_spectral_lines_and_coincident_coefficients():
+    script = r"""
+import assert from 'node:assert/strict';
+import {sampledTone, sampledToneSpectrum} from './course/interactives/sampling-model.js';
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+for (const [f, fs] of [[1.2, 2], [1.2, 3.4], [2.4, 1], [.2, 5]]) {
+  const spectrum = sampledToneSpectrum(f, fs);
+  assert.deepEqual(spectrum.original.map(p => p.frequencyKhz), [-f, f]);
+  assert(spectrum.sampled.every(p => Math.abs(p.frequencyKhz) <= 8 && near(p.amplitude, .5)));
+  assert.equal(new Set(spectrum.sampled.map(p => p.frequencyKhz)).size, spectrum.sampled.length);
+  const alias = sampledTone(f, fs).apparentKhz;
+  assert(spectrum.sampled.some(p => near(p.frequencyKhz, alias)));
+  assert(spectrum.sampled.some(p => near(p.frequencyKhz, -alias)));
+  for (const p of spectrum.sampled) {
+    assert(spectrum.sampled.some(q => near(q.frequencyKhz, -p.frequencyKhz) && near(q.amplitude, p.amplitude)));
+    assert([-1, 1].some(sign => near((p.frequencyKhz-sign*f)/fs, Math.round((p.frequencyKhz-sign*f)/fs))));
+  }
+}
+// Coinciding lines at Nyquist and DC add as complex coefficients, not magnitudes.
+for (const f of [1, 2]) {
+  const spectrum = sampledToneSpectrum(f, 2);
+  assert(spectrum.sampled.every(p => near(p.amplitude, Math.abs(Math.cos(.4)))));
+}
+"""
+    result = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT,
+                            text=True, capture_output=True, check=False)
+    assert result.returncode == 0, result.stderr
+
+
 def test_quantization_bounds_overload_and_companding():
     script = r"""
 import assert from 'node:assert/strict';
@@ -59,6 +88,14 @@ for (let bits = 2; bits <= 8; bits++) {
 }
 const complexU = quantizedWave(.8, 4);
 const complexL = quantizedWave(.8, 4, 'log');
+// Repeated sinusoidal cycles isolate amplitude from changes in waveform.
+for (const t of [.125, .25, .375, .625, .75, .875]) {
+  assert(Math.abs(complexU.original(t) / complexU.original(t + 3) - .5) < 1e-12);
+}
+for (let k = 0; k <= 4000; k++) assert(Math.abs(complexU.original(k / 1000)) <= .8 + 1e-12);
+for (const t of [1.75, 2.25]) {
+  assert(Math.abs(complexU.original(t - 1e-8) - complexU.original(t + 1e-8)) < 1e-6);
+}
 assert(Math.abs(Math.max(...complexU.samples.map(p => Math.abs(p.value))) - .8) < 1e-12);
 assert.equal(complexU.overloads, 0);
 for (let k = 0; k < 33; k++) assert.equal(complexU.samples[k].value, complexL.samples[k].value);

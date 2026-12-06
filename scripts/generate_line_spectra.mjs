@@ -14,7 +14,7 @@ const COMPARISONS = [
 ];
 
 function halfBitLevels(cells, key) {
-  return cells.flatMap(cell => key === 'hdb' ? [cell.level, cell.level] : cell);
+  return cells.flatMap(cell => key === 'hdb' ? cell.halves : cell);
 }
 
 function steadyPeriod(levels, patternBits) {

@@ -54,3 +54,24 @@ main.content .q-point-steps { list-style: none; padding: 0; display: grid; grid-
 .q-zero { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 .q-error-uniform { fill: var(--q-blue); }
 .q-error-log { fill: var(--q-purple); }
+.q-log-sample { fill: var(--q-purple); stroke: var(--surface); stroke-width: 1; }
+.q-region-boundary { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; }
+.q-chart .q-region-label { font-size: 14px; fill: var(--muted); }
+
+.pcm-words-scroll { overflow-x: auto; }
+.pcm-words svg { display: block; width: 100%; min-width: 46rem; height: auto; }
+.pcm-words svg text { fill: var(--ink); font-family: system-ui, sans-serif; font-size: 19px; }
+.pcm-words .pcm-label { font-weight: 650; }
+.pcm-words .pcm-note { fill: var(--muted); font-size: 16px; }
+.pcm-words .pcm-value { text-anchor: middle; font-size: 25px; }
+.pcm-words .pcm-value text { font-size: inherit; }
+.pcm-words .pcm-level { font-size: 21px; }
+.pcm-words .pcm-card rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.pcm-words .pcm-word rect, .pcm-words .pcm-stream rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.pcm-words .pcm-bits { text-anchor: middle; }
+.pcm-words .pcm-bits text { fill: var(--accent); font: 28px ui-monospace, Consolas, monospace; }
+.pcm-words .pcm-arrow, .pcm-words .pcm-time { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.pcm-words .pcm-bit-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.pcm-words .pcm-time-label { text-anchor: middle; }
+.pcm-words .pcm-center { text-anchor: middle; }
+.pcm-words figcaption { margin-top: .75rem; color: var(--muted); font-size: .9rem; }
