@@ -1,0 +1,112 @@
+body.iprs-page #quarto-content { display: block; width: min(90vw,1760px); margin-inline: auto; }
+.iprs-practice { margin-block: 1.25rem; font-family: system-ui,-apple-system,"Segoe UI",Arial,sans-serif; color: var(--ink); }
+.iprs-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.iprs-toolbar label { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; font-weight: 600; }
+.iprs-toolbar select, .iprs-form input { min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--page-bg); color: var(--ink); font: inherit; }
+.iprs-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; margin: 1rem 0 1.25rem; }
+.iprs-nav button { flex: 1 1 15rem; min-height: 48px; padding: .65rem 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.iprs-nav button[aria-current=step] { background: var(--accent); color: var(--page-bg); border-color: var(--accent); }
+.iprs-layout { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(320px,.75fr); gap: 1.25rem; align-items: start; }
+.iprs-network-panel, .iprs-task { min-width: 0; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); }
+.iprs-figure { margin: 0; padding: .7rem; }
+.iprs-map-scroll { max-width: 100%; overflow-x: auto; }
+main.content .iprs-figure svg { display: block; min-width: 850px; width: 100%; height: auto; }
+.iprs-link { fill: none; stroke: var(--line); stroke-width: 4; }
+.iprs-device > :is(rect,circle) { fill: var(--surface-alt); stroke: var(--accent); stroke-width: 2.5; }
+.iprs-device.is-new > :is(rect,circle) { fill: var(--accent-soft); stroke-width: 4; }
+.iprs-device path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.iprs-name { fill: var(--ink); font: 700 20px system-ui,sans-serif; text-anchor: middle; }
+.iprs-address { fill: var(--ink); font: 19px system-ui,sans-serif; text-anchor: middle; }
+.iprs-network { fill: var(--muted); font: 18px system-ui,sans-serif; text-anchor: middle; }
+.iprs-figure figcaption { padding: .5rem; color: var(--muted); font-size: .85rem; text-align: left; }
+.iprs-verified-wire { fill: none; stroke-width: 3; }
+.iprs-verified-wire.forward { stroke: var(--accent); }
+.iprs-verified-wire.reverse { stroke: var(--focus); stroke-dasharray: 8 5; }
+.iprs-task { padding: 1.2rem; }
+main.content .iprs-task h2 { margin: 0 0 .75rem; font-size: 1.5rem; }
+main.content .iprs-task p { text-align: left; margin-bottom: .85rem; }
+.iprs-form { border-top: 1px solid var(--line); padding-top: .9rem; margin-top: 1rem; }
+main.content .iprs-form h3 { margin: 0 0 .75rem; font-size: 1.05rem; }
+.iprs-form label { display: grid; gap: .35rem; margin-bottom: .75rem; font-size: .95rem; }
+.iprs-form input { width: 100%; font-variant-numeric: tabular-nums; }
+.iprs-form code { display: block; padding: .55rem .7rem; color: var(--ink); background: var(--surface-alt); border-radius: .3rem; }
+.iprs-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.iprs-actions button { min-height: 44px; padding: .55rem .8rem; border: 1px solid var(--accent); border-radius: .35rem; background: var(--accent); color: var(--page-bg); font: inherit; font-weight: 600; cursor: pointer; }
+.iprs-actions .iprs-reset { color: var(--accent); border-color: transparent; background: transparent; text-decoration: underline; font-weight: 400; }
+main.content .iprs-status { margin: .75rem 0 0; font-size: .9rem; }
+.iprs-status[data-result=correct] { color: var(--accent); }
+.iprs-status[data-result=incorrect], .iprs-status[data-result=incomplete] { color: var(--focus); }
+main.content .iprs-question { border-top: 1px solid var(--line); padding-top: .75rem; margin: 1rem 0 0; font-size: .9rem; color: var(--muted); }
+.iprs-paths { padding-inline: 1rem; }
+main.content .iprs-paths p { text-align: left; font-size: .95rem; margin: .5rem 0 .8rem; overflow-wrap: anywhere; }
+.iprs-paths .forward { color: var(--accent); }
+.iprs-paths .reverse { color: var(--focus); }
+.iprs-reference { margin: 1.25rem 0; padding: .9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; max-width: 100%; overflow-x: auto; }
+.iprs-reference summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.iprs-reference table { font-size: .9rem; margin-block: .75rem; }
+.iprs-reference :is(th,td) { white-space: nowrap; }
+.iprs-map-scroll:focus-visible, .iprs-practice :is(button,input,select):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 1100px) { .iprs-layout { grid-template-columns: 1fr; } }
+@media (max-width: 575px) { .iprs-nav { display: grid; grid-template-columns: 1fr; } .iprs-task { padding: 1rem; } .iprs-figure { padding: .4rem; } }
+
+.iprs-link.is-failed { stroke: var(--focus); stroke-dasharray: 9 9; }
+.iprs-failure-label { fill: var(--focus); font: 700 18px system-ui,sans-serif; text-anchor: middle; }
+.iprw-workshop { margin-top: 3rem; }
+.iprw-default-note { padding: 1rem 1.2rem; margin-block: 1rem 1.5rem; border-inline-start: 3px solid var(--accent); background: var(--surface-alt); border-radius: .3rem; }
+main.content .iprw-default-note h3 { margin: 0 0 .5rem; font-size: 1.1rem; }
+main.content .iprw-default-note p { margin: .4rem 0 0; font-size: .95rem; text-align: left; color: var(--ink); }
+.iprw-workshop > section { margin-block: 2rem 3rem; }
+.iprw-layout { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(350px,1fr); gap: 1.25rem; align-items: start; }
+main.content .iprw-workshop .iprs-figure svg { min-width: 680px; }
+.iprw-brief { padding: 0 1.2rem 1rem; }
+.iprw-brief :is(p,li) { text-align: left; }
+.iprw-editor { min-width: 0; }
+.iprw-router { margin: 0 0 1rem; padding: .8rem 1rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.iprw-router legend { float: none; width: auto; margin: 0; padding-inline: .4rem; font-size: 1.1rem; font-weight: 700; }
+.iprw-route-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .75rem; margin-top: .5rem; }
+.iprw-workshop label { display: grid; gap: .3rem; font-size: .9rem; }
+.iprw-workshop :is(select,input[type=text]) { min-height: 44px; width: 100%; min-width: 0; padding: .45rem; color: var(--ink); background: var(--page-bg); border: 1px solid var(--line); border-radius: .3rem; font: inherit; }
+.iprw-results { padding: .8rem 0; }
+.iprw-results p { text-align: left; }
+.iprw-results[data-workshop-status=correct] { color: var(--accent); }
+.iprw-results:is([data-workshop-status=incorrect],[data-workshop-status=incomplete]) { color: var(--focus); }
+.iprw-observations { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }
+.iprw-observations span { padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); }
+.iprw-observations .is-lost { color: var(--focus); }
+.iprw-repair-map { max-width: 900px; margin-block: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
+.iprs-link.is-proposed { stroke-dasharray: 8 8; opacity: .55; }
+main.content .iprw-workshop :is(p,li) { text-align: left; }
+.iprw-link-choices { margin: 0 1.2rem 1.2rem; padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; }
+.iprw-link-choices legend { float: none; width: auto; padding-inline: .35rem; font-size: 1rem; font-weight: 600; }
+.iprw-workshop .iprw-link-choice { display: flex; align-items: center; gap: .6rem; padding-block: .4rem; font-size: 1rem; }
+.iprw-workshop input[type=checkbox] { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.iprw-budget, .iprw-empty { color: var(--muted); font-size: .9rem; }
+.iprw-add-route, .iprw-remove { background: transparent; color: var(--accent); font: inherit; border: 1px solid var(--line); border-radius: .3rem; min-height: 40px; padding: .4rem .65rem; cursor: pointer; }
+.iprw-add-route { margin-top: .5rem; }
+.iprw-add-route:disabled { opacity: .5; cursor: default; }
+.iprw-remove { grid-column: 1 / -1; justify-self: end; border: 0; font-size: .85rem; text-decoration: underline; padding-block: .2rem; }
+.iprw-case-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.iprw-case-tabs button { padding: .65rem .9rem; min-height: 44px; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.iprw-case-tabs button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.iprw-diagnosis-overview { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(280px,1fr); align-items: start; gap: 1.25rem; margin-block: 1.25rem; }
+.iprw-diagnosis-overview .iprw-repair-map { margin: 0; }
+.iprw-observation-panel { padding: 1.1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+main.content .iprw-observation-panel h3 { margin: 0; font-size: 1.1rem; }
+.iprw-observation-panel .iprw-observations { display: grid; grid-template-columns: 1fr; margin-bottom: 0; }
+.iprw-selection-count { margin-block: 1.5rem .75rem; color: var(--muted); font-size: .9rem; }
+.iprw-repair-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-bottom: 1.25rem; align-items: start; }
+.iprw-repair-router { min-width: 0; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); overflow: hidden; }
+main.content .iprw-repair-router > h3 { margin: 0; padding: .9rem 1rem; background: var(--surface-alt); border-bottom: 1px solid var(--line); font-size: 1.1rem; }
+.iprw-repair-entry { padding: 1rem; border-bottom: 1px solid var(--line); }
+.iprw-repair-entry:last-child { border-bottom: 0; }
+.iprw-repair-entry.is-selected { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
+.iprw-entry-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .65rem; }
+main.content .iprw-entry-heading h4 { margin: 0; font-size: 1rem; }
+.iprw-repair-entry code { background: transparent; color: var(--ink); padding: 0; font-size: .95rem; }
+.iprw-workshop .iprw-edit-toggle { display: inline-flex; align-items: center; gap: .4rem; margin: 0; color: var(--muted); font-size: .85rem; cursor: pointer; }
+main.content .iprw-current-hop { display: flex; flex-wrap: wrap; gap: .35rem .7rem; margin: .65rem 0 0; font-size: .85rem; color: var(--muted); }
+.iprw-fix-editor { margin-top: .9rem; max-width: 22rem; }
+.iprw-fix-editor[hidden] { display: none; }
+@media (max-width: 1100px) { .iprw-layout { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .iprw-diagnosis-overview, .iprw-repair-cards { grid-template-columns: 1fr; } }
+@media (max-width: 575px) { .iprw-route-row { grid-template-columns: 1fr; } }

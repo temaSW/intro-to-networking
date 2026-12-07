@@ -1,0 +1,24 @@
+.iprm-practice { margin-top: 3rem; }
+main.content .iprm-practice p { text-align: left; }
+.iprm-phase { margin-block: 1rem; padding: 1rem 1.2rem; background: var(--surface-alt); border-inline-start: 3px solid var(--accent); border-radius: .3rem; }
+main.content .iprm-phase p { margin: .4rem 0 0; }
+.iprm-map { border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); margin-block: 1.25rem; }
+main.content .iprm-practice .iprs-figure svg { min-width: 1100px; max-width: 1400px; margin-inline: auto; }
+.iprm-link-caption rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.iprm-link-caption text { fill: var(--ink); font: 16px system-ui,sans-serif; text-anchor: middle; }
+.iprm-link-caption.is-failed rect { stroke: var(--focus); stroke-width: 2; }
+.iprm-link-caption.is-failed text { fill: var(--focus); }
+.iprm-router-cards { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .85rem; margin-block: 1rem; }
+.iprm-router { min-width: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.iprm-router legend { float: none; width: auto; padding-inline: .35rem; margin: 0; font-size: 1.1rem; font-weight: 700; }
+.iprm-router label { display: grid; gap: .3rem; margin-block: .7rem; font-size: .9rem; }
+.iprm-router code { color: var(--ink); overflow-wrap: anywhere; }
+.iprm-router select { min-width: 0; width: 100%; min-height: 44px; padding: .4rem; border: 1px solid var(--line); border-radius: .3rem; color: var(--ink); background: var(--page-bg); font: inherit; font-size: .85rem; }
+.iprm-local { font-size: .85rem; color: var(--muted); }
+.iprm-verdict { margin-top: 1rem; }
+.iprm-verdict [data-mesh-status=correct] { color: var(--accent); }
+.iprm-verdict :is([data-mesh-status=incorrect],[data-mesh-status=incomplete]) { color: var(--focus); }
+.iprm-verdict p { overflow-wrap: anywhere; }
+@media (max-width: 1250px) { .iprm-router-cards { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 800px) { .iprm-router-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 575px) { .iprm-router-cards { grid-template-columns: 1fr; } }

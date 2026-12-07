@@ -1,0 +1,42 @@
+---
+title: "Связь между локальными сетями"
+subtitle: "Практика по теме 06"
+body-classes: lecture-overview iprs-page
+page-layout: full
+toc: false
+format:
+  html:
+    css:
+      - ../styles/ip-routing.css
+      - ../styles/ip-routing-mesh.css
+---
+
+Сначала короткая разминка, затем проектирование сети, поиск неисправностей и работа с mesh-сетью при отказе линии. Адреса находятся на схемах. Продумайте решение на бумаге, затем проверьте его целиком; объяснения обсуждайте устно.
+
+[Перейти к основным заданиям -- проектированию и диагностике](#routing-workshop).
+
+[Задание 4 -- mesh-сеть и обход отказа](#routing-mesh).
+
+## 1. Разминка: измените одну запись
+
+Шесть коротких ситуаций на одной схеме. Это вводное задание, а не основная часть занятия.
+
+```{=html}
+<div class="iprs-practice" data-route-story>
+<noscript>Для схем, вариантов и проверки ответов включите JavaScript.</noscript>
+</div>
+<div id="routing-workshop" class="iprs-practice iprw-workshop" data-routing-workshop>
+<noscript>Для проектирования и проверки таблиц включите JavaScript.</noscript>
+</div>
+<div id="routing-mesh" class="iprs-practice iprm-practice" data-routing-mesh>
+<noscript>Для проектирования маршрутов mesh-сети включите JavaScript.</noscript>
+</div>
+```
+
+Для повторения: [тема 06 «Сетевой уровень на примере IP»](../lectures/06-network-layer-ip.qmd).
+
+```{=html}
+<script type="module" src="../interactives/ip-route-story-ui.js"></script>
+<script type="module" src="../interactives/ip-routing-workshop-ui.js"></script>
+<script type="module" src="../interactives/ip-routing-mesh-ui.js"></script>
+```
