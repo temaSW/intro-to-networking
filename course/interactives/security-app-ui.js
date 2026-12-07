@@ -64,7 +64,7 @@ document.querySelectorAll('[data-security-app]').forEach(root => {
         { transform: `translate(${x}px, 155px)`, opacity: 1 },
         { transform: `translate(${endX}px, ${endY}px)`, opacity: waiting >= 0 ? 1 : 0 }
       ];
-      return circle.animate(keys, { duration: 1050, delay: incoming ? state.arrivals.indexOf(id) * 100 : 0, fill: 'both', easing: 'ease-in-out' });
+      return circle.animate(keys, { duration: 500, delay: incoming ? state.arrivals.indexOf(id) * 50 : 0, fill: 'both', easing: 'ease-in-out' });
     });
     await Promise.allSettled(animations.map(animation => animation.finished));
     if (generation !== run) return;
@@ -73,7 +73,7 @@ document.querySelectorAll('[data-security-app]').forEach(root => {
     buttons();
   }
   get('step').addEventListener('click', step);
-  get('play').addEventListener('click', () => { if (timer) stop(); else { timer = setInterval(step, 1700); step(); buttons(); } });
+  get('play').addEventListener('click', () => { if (timer) stop(); else { timer = setInterval(step, 800); step(); buttons(); } });
   get('protect').addEventListener('change', () => { stop(); paint(); });
   get('reset').addEventListener('click', () => {
     stop(); generation++; animations = []; busy = false; get('motion').replaceChildren(); get('waiting').removeAttribute('visibility'); state = createApplication(); paint();
