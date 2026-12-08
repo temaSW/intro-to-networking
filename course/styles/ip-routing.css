@@ -76,7 +76,7 @@ main.content .iprw-workshop .iprs-figure svg { min-width: 680px; }
 .iprw-repair-map { max-width: 900px; margin-block: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
 .iprs-link.is-proposed { stroke-dasharray: 8 8; opacity: .55; }
 main.content .iprw-workshop :is(p,li) { text-align: left; }
-.iprw-link-choices { margin: 0 1.2rem 1.2rem; padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; }
+.iprw-link-choices { margin: 0 0 1.2rem; padding: 1rem; border: 1px solid var(--line); border-radius: .4rem; }
 .iprw-link-choices legend { float: none; width: auto; padding-inline: .35rem; font-size: 1rem; font-weight: 600; }
 .iprw-workshop .iprw-link-choice { display: flex; align-items: center; gap: .6rem; padding-block: .4rem; font-size: 1rem; }
 .iprw-workshop input[type=checkbox] { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
