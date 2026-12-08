@@ -66,6 +66,8 @@ test('Story feedback identifies malformed fields and failed links without giving
   assert.equal('forward' in malformed,false);
   const failed=checkChange(6,{next:'10.0.0.2'});
   assert.match(failed.errors.next,/отключена/);
+  assert.equal(failed.message,'Проверьте отмеченные поля.');
+  assert.notEqual(failed.message,failed.errors.next);
   const wrongPath=checkChange(3,{next:'10.0.0.2'});
   assert.match(wrongPath.errors.next,/через R3/);
 });
