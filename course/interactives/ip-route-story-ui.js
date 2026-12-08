@@ -11,6 +11,8 @@ export function mountPractice(root){
   if(!root||root.dataset.mounted)return;root.dataset.mounted='true';
   const parse=(v,max)=>/^\d+$/.test(v??'')&&Number(v)>=1&&Number(v)<=max?Number(v):1;
   const url=new URL(location.href);let variant=parse(url.searchParams.get('variant'),VARIANT_COUNT),stage=parse(url.searchParams.get('stage'),STAGE_COUNT),data=read(variant,stage);
+  const picker=document.querySelector('[data-story-variant]');
+  if(picker){picker.value=String(variant);picker.addEventListener('change',()=>navigate(parse(picker.value,VARIANT_COUNT),stage));}
   function persist(){write(variant,stage,data);}
   function navigate(v,n){variant=v;stage=n;data=read(v,n);const u=new URL(location.href);u.searchParams.set('variant',String(v));u.searchParams.set('stage',String(n));['task','case','revision','edition'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u);render();}
   function clearResult(){data.result=null;persist();root.querySelectorAll('.iprs-verified-wire').forEach(e=>e.remove());const status=root.querySelector('[data-story-status]');status.textContent='Изменение ещё не проверено.';status.dataset.result='draft';root.querySelector('[data-story-paths]').replaceChildren();}
@@ -45,7 +47,6 @@ export function mountPractice(root){
   function render(){
     const active=document.activeElement,focusName=root.contains(active)?active.getAttribute('aria-label'):null;
     const scene=sceneSettings(variant,stage),s=scene.settings;root.replaceChildren();
-    const toolbar=el('div',null,'iprs-toolbar'),label=el('label');label.append(el('span','Ваш вариант'));const picker=el('select');picker.setAttribute('aria-label','Ваш вариант');picker.dataset.storyVariant='';for(let i=1;i<=8;i++){const o=el('option',`Вариант ${i}`);o.value=String(i);picker.append(o);}picker.value=String(variant);picker.addEventListener('change',()=>navigate(Number(picker.value),stage));label.append(picker);toolbar.append(label);root.append(toolbar);
     const nav=el('nav',null,'iprs-nav');nav.setAttribute('aria-label','Короткие ситуации разминки');names.forEach((name,i)=>{const b=button(`${i+1}. ${name}`,()=>navigate(variant,i+1));b.dataset.storyStage=i+1;b.setAttribute('aria-current',stage===i+1?'step':'false');b.setAttribute('aria-label',`Ситуация ${i+1}: ${name}`);nav.append(b);});root.append(nav);
     const layout=el('div',null,'iprs-layout'),left=el('div',null,'iprs-network-panel');left.append(graph(scene));
     const result=el('div',null,'iprs-paths');result.dataset.storyPaths='';if(data.result?.ok){for(const [title,path,cls] of [['Запрос',data.result.forward,'forward'],['Ответ',data.result.reverse,'reverse']])result.append(el('p',`${title}: ${path.join(' → ')}`,cls));}if(data.result?.ok)for(const exchange of data.result.exchanges??[])result.append(el('p',`Также проверено: A ↔ ${exchange.target}. Запрос: ${exchange.forward.join(' → ')}; ответ: ${exchange.reverse.join(' → ')}.`));left.append(result);layout.append(left);
@@ -84,6 +85,6 @@ export function mountPractice(root){
     const addresses=el('details');addresses.append(el('summary','Все адреса текстом'),table(['Устройство','Интерфейс','Адрес'],scene.interfaces.map(([n,out,ip,p])=>[n,out,`${ip}/${p}`])));details.append(addresses);root.append(details);
     if(focusName)root.querySelector(`[aria-label="${CSS.escape(focusName)}"]`)?.focus({preventScroll:true});
   }
-  render();window.addEventListener('popstate',()=>{const u=new URL(location.href);variant=parse(u.searchParams.get('variant'),8);stage=parse(u.searchParams.get('stage'),STAGE_COUNT);data=read(variant,stage);render();});
+  render();window.addEventListener('popstate',()=>{const u=new URL(location.href);variant=parse(u.searchParams.get('variant'),8);stage=parse(u.searchParams.get('stage'),STAGE_COUNT);data=read(variant,stage);if(picker){picker.value=String(variant);picker.dispatchEvent(new Event('change',{bubbles:true}));}else render();});
 }
 document.querySelectorAll('[data-route-story]').forEach(mountPractice);
