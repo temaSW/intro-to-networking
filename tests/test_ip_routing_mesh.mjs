@@ -49,3 +49,12 @@ for(let v=1;v<=8;v++){
     assert.equal(checkMesh(base,v,'99').ok,false);
   });
 }
+
+test('Mesh feedback marks missing directions, failed links and only the looping section',()=>{
+  const empty=checkMesh({});assert.equal(Object.keys(empty.errors).length,8);
+  const base={R1:{B:'R2'},R2:{A:'R1',B:'R5'},R3:{A:'R1',B:'R5'},R4:{A:'R2',B:'R5'},R5:{A:'R2'}};
+  const failed=checkMesh(base,1,'12');assert.ok(failed.errors['R1:B']);assert.ok(failed.errors['R2:A']);
+  const cycle=structuredClone(base);cycle.R2.B='R1';const r=checkMesh(cycle);
+  assert.ok(r.errors['R1:B']);assert.ok(r.errors['R2:B']);assert.equal(r.errors['R3:B'],undefined);
+  assert.equal(checkMesh(base).ok,true);
+});

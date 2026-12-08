@@ -110,3 +110,7 @@ main.content .iprw-current-hop { display: flex; flex-wrap: wrap; gap: .35rem .7r
 @media (max-width: 1100px) { .iprw-layout { grid-template-columns: 1fr; } }
 @media (max-width: 1000px) { .iprw-diagnosis-overview, .iprw-repair-cards { grid-template-columns: 1fr; } }
 @media (max-width: 575px) { .iprw-route-row { grid-template-columns: 1fr; } }
+
+.iprs-practice [aria-invalid="true"] { border: 2px solid var(--focus); }
+.iprs-field-feedback { display: block; color: var(--focus); font-size: .85rem; line-height: 1.4; margin-top: .3rem; font-weight: 400; }
+.iprs-field-feedback[hidden] { display: none; }

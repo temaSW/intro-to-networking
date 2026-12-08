@@ -59,3 +59,13 @@ for(let v=1;v<=8;v++)test(`Extended story ${v}: reverse repair, prefix exception
   const failed=sceneSettings(v,6);assert.equal(failed.failedDirect,true);
   assert.equal(failed.routes.R2.find(r=>r.network===s.aNetwork).next,s.r3to2);
 });
+
+test('Story feedback identifies malformed fields and failed links without giving answers',()=>{
+  const malformed=checkChange(1,{network:'wrong',next:'999.1.1.1'});
+  assert.ok(malformed.errors.network);assert.ok(malformed.errors.next);
+  assert.equal('forward' in malformed,false);
+  const failed=checkChange(6,{next:'10.0.0.2'});
+  assert.match(failed.errors.next,/отключена/);
+  const wrongPath=checkChange(3,{next:'10.0.0.2'});
+  assert.match(wrongPath.errors.next,/через R3/);
+});
