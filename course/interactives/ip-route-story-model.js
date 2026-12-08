@@ -73,7 +73,7 @@ export function checkChange(step,answers,variant=1){
   else if(network!==scene.targetNetwork)errors.network='Укажите адрес начала сети назначения с её префиксом. Адрес компьютера и общая запись не заменяют требуемую сеть.';
   if(!next)errors.next='Введите IP следующего узла.';
   else if(ipv4(next)===null)errors.next='Нужен IPv4-адрес из четырёх чисел от 0 до 255, без /префикса.';
-  const failure=(message,field='next')=>({complete:Boolean(network&&next),ok:false,message,errors:{[field]:message}});
+  const failure=(message,field='next')=>({complete:Boolean(network&&next),ok:false,message:'Проверьте отмеченные поля.',errors:{[field]:message}});
   if(Object.keys(errors).length)return {complete:Boolean(network&&next),ok:false,message:'Проверьте отмеченные поля.',errors};
   const neighbors=scene.editRouter==='R2'?[{ip:s.r1to2,out:'r1'},{ip:s.r3to2,out:'r3'}]:[{ip:s.r2to1,out:'r2'},...(scene.hasR3?[{ip:s.r3to1,out:'r3'}]:[])],neighbor=neighbors.find(n=>n.ip===next);
   if(!neighbor)return failure('Следующий узел — адрес соседнего маршрутизатора на общей линии. Не указывайте свой интерфейс или конечный компьютер.');
