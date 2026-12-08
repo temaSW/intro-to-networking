@@ -64,6 +64,7 @@ test('Workshop feedback distinguishes incomplete rows, unavailable links and inv
   assert.equal(missing.complete,false);assert.ok(missing.errors['0:network']);assert.ok(missing.errors['0:next']);
   const unavailable=checkDesign({links:['12'],rows:[{router:'R1',network:'0.0.0.0/0',next:'10.0.1.2'}]});
   assert.match(unavailable.errors['0:next'],/линии/);
+  assert.equal(checkRepair([null,{}]).complete,false);
   const invalid=checkRepair([{index:0,next:'999.1.1.1'},{index:3,next:''}]);
   assert.ok(invalid.errors[0]);assert.ok(invalid.errors[3]);assert.equal(invalid.complete,false);
   const unchanged=checkRepair([{index:0,next:'10.0.1.2'},{index:3,next:'10.0.0.1'}]);

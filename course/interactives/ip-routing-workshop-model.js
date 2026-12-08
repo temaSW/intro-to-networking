@@ -97,7 +97,7 @@ export function faultObservations(variant=1,caseNumber=1){
 }
 export function checkRepair(changes,variant=1,caseNumber=1){
   const scene=workshopScene(variant),rows=faultRows(variant,caseNumber);
-  if(!Array.isArray(changes)||changes.length!==2)return incomplete('Выберите ровно две записи для исправления.');
+  if(!Array.isArray(changes)||changes.length!==2||changes.some(r=>!r||typeof r!=='object'))return incomplete('Выберите ровно две записи для исправления.');
   const errors={};
   if(new Set(changes.map(r=>r.index)).size!==2)return failure('Нужно изменить две разные записи.');
   for(const {index,next:rawNext} of changes){
