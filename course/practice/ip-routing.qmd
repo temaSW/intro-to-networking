@@ -13,6 +13,24 @@ format:
 
 Сначала короткая разминка, затем проектирование сети, поиск неисправностей и работа с mesh-сетью при отказе линии. Адреса находятся на схемах. Продумайте решение на бумаге, затем проверьте его целиком; объяснения обсуждайте устно.
 
+```{=html}
+<div class="iprs-practice iprs-toolbar">
+<label for="routing-variant">Ваш вариант</label>
+<select id="routing-variant" name="variant" aria-label="Ваш вариант" data-story-variant>
+<option value="1">Вариант 1</option>
+<option value="2">Вариант 2</option>
+<option value="3">Вариант 3</option>
+<option value="4">Вариант 4</option>
+<option value="5">Вариант 5</option>
+<option value="6">Вариант 6</option>
+<option value="7">Вариант 7</option>
+<option value="8">Вариант 8</option>
+</select>
+</div>
+```
+
+Выбранный вариант применяется ко всей работе. Его номер сохраняется в адресе страницы; черновики ответов хранятся в этом браузере отдельно для каждого варианта.
+
 [Перейти к основным заданиям -- проектированию и диагностике](#routing-workshop).
 
 [Задание 4 -- mesh-сеть и обход отказа](#routing-mesh).
