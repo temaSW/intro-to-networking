@@ -1,3 +1,4 @@
+import {applyFeedback} from './ip-routing-feedback.js';
 import {VARIANT_COUNT,STAGE_COUNT,sceneSettings,checkChange} from './ip-route-story-model.js';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
 const names=['Связать A и B','Подключить C','Выбрать другой путь','Восстановить ответ','Разделить потоки','Обойти отказ'];
@@ -15,7 +16,7 @@ export function mountPractice(root){
   if(picker){picker.value=String(variant);picker.addEventListener('change',()=>navigate(parse(picker.value,VARIANT_COUNT),stage));}
   function persist(){write(variant,stage,data);}
   function navigate(v,n){variant=v;stage=n;data=read(v,n);const u=new URL(location.href);u.searchParams.set('variant',String(v));u.searchParams.set('stage',String(n));['task','case','revision','edition'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u);render();}
-  function clearResult(){data.result=null;persist();root.querySelectorAll('.iprs-verified-wire').forEach(e=>e.remove());const status=root.querySelector('[data-story-status]');status.textContent='Изменение ещё не проверено.';status.dataset.result='draft';root.querySelector('[data-story-paths]').replaceChildren();}
+  function clearResult(){data.result=null;applyFeedback(root,null);persist();root.querySelectorAll('.iprs-verified-wire').forEach(e=>e.remove());const status=root.querySelector('[data-story-status]');status.textContent='Изменение ещё не проверено.';status.dataset.result='draft';root.querySelector('[data-story-paths]').replaceChildren();}
   function graph(scene){
     const s=scene.settings,pos={A:[80,155],R1:[300,155],R2:[620,155],B:[860,155],C:stage===2?[620,350]:[860,350],R3:[460,340]};
     const edges=[['A','R1'],['R1','R2'],['R2','B'],...(scene.hasC?[['R2','C']]:[]),...(scene.hasR3?[['R1','R3'],['R3','R2']]:[])];
@@ -72,8 +73,8 @@ export function mountPractice(root){
     ];paragraphs.forEach(p=>right.append(el('p',p)));
     const f=el('form',null,'iprs-form');f.noValidate=true;f.dataset.storyForm='';f.append(el('h3',`${scene.networkFixed?'Изменяем':'Добавляем'} запись ${scene.editRouter}`));
     const netLabel=el('label');netLabel.append(el('span','Сеть назначения/p'));
-    if(scene.networkFixed)netLabel.append(el('code',scene.targetNetwork));else {const network=el('input');network.type='text';network.name='network';network.value=data.network??'';network.autocomplete='off';network.spellcheck=false;network.setAttribute('aria-label','Сеть назначения/p');network.addEventListener('input',()=>{data.network=network.value;clearResult();});netLabel.append(network);}f.append(netLabel);
-    const nextLabel=el('label');nextLabel.append(el('span',scene.networkFixed?'Новый IP следующего узла':'IP следующего узла'));const next=el('input');next.type='text';next.name='next';next.value=data.next??'';next.autocomplete='off';next.spellcheck=false;next.setAttribute('aria-label','IP следующего узла');next.addEventListener('input',()=>{data.next=next.value;clearResult();});nextLabel.append(next);f.append(nextLabel);
+    if(scene.networkFixed)netLabel.append(el('code',scene.targetNetwork));else {const network=el('input');network.type='text';network.name='network';network.dataset.feedbackKey='network';network.value=data.network??'';network.autocomplete='off';network.spellcheck=false;network.setAttribute('aria-label','Сеть назначения/p');network.addEventListener('input',()=>{data.network=network.value;clearResult();});netLabel.append(network);}f.append(netLabel);
+    const nextLabel=el('label');nextLabel.append(el('span',scene.networkFixed?'Новый IP следующего узла':'IP следующего узла'));const next=el('input');next.type='text';next.name='next';next.dataset.feedbackKey='next';next.value=data.next??'';next.autocomplete='off';next.spellcheck=false;next.setAttribute('aria-label','IP следующего узла');next.addEventListener('input',()=>{data.next=next.value;clearResult();});nextLabel.append(next);f.append(nextLabel);
     const actions=el('div',null,'iprs-actions'),submit=el('button','Проверить изменение');submit.type='submit';submit.dataset.storyCheck='';actions.append(submit,button('Очистить',()=>{data={};persist();render();},'iprs-reset'));f.append(actions);
     const status=el('p',data.result?.message??'Сначала составьте запись, затем проверьте обмен.','iprs-status');status.dataset.storyStatus='';status.dataset.result=data.result?(data.result.ok?'correct':data.result.complete?'incorrect':'incomplete'):'draft';status.setAttribute('role','status');status.setAttribute('aria-live','polite');f.append(status);
     f.addEventListener('submit',e=>{e.preventDefault();data.result=checkChange(stage,data,variant);persist();render();root.querySelector('[data-story-status]').scrollIntoView({block:'nearest'});});right.append(f);
@@ -83,6 +84,7 @@ export function mountPractice(root){
     details.append(el('p',`У компьютеров заданы правильные шлюзы: A -- ${s.aGateway}, B -- ${s.bGateway}${scene.hasC?`, C -- ${s.cGateway}`:''}. ${scene.failedDirect?'Линия R1--R2 отключена, остальные исправны':'Все линии исправны'}; NAT, фильтрации и динамической маршрутизации нет. В таблицах ниже только исходные записи задания; ваш проект применяется при общей проверке.`));
     for(const [node,rows] of Object.entries(scene.routes))details.append(el('h3',node),table(['Сеть назначения','Следующий узел'],rows.map(r=>[r.network,r.next??'Непосредственно'])));
     const addresses=el('details');addresses.append(el('summary','Все адреса текстом'),table(['Устройство','Интерфейс','Адрес'],scene.interfaces.map(([n,out,ip,p])=>[n,out,`${ip}/${p}`])));details.append(addresses);root.append(details);
+    applyFeedback(f,data.result);
     if(focusName)root.querySelector(`[aria-label="${CSS.escape(focusName)}"]`)?.focus({preventScroll:true});
   }
   render();window.addEventListener('popstate',()=>{const u=new URL(location.href);variant=parse(u.searchParams.get('variant'),8);stage=parse(u.searchParams.get('stage'),STAGE_COUNT);data=read(variant,stage);if(picker){picker.value=String(variant);picker.dispatchEvent(new Event('change',{bubbles:true}));}else render();});

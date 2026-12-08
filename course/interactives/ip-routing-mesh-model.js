@@ -26,9 +26,19 @@ export function meshPath(answers,source,target,variant=1,failed=null){
 export function checkMesh(answers,variant=1,failed=null){
   if(failed!==null&&!MESH_EDGES.includes(failed))return {complete:true,ok:false,message:'Неизвестная линия отказа.'};
   const scene=meshScene(variant,failed),needed=MESH_NODES.flatMap(node=>['A','B'].filter(target=>scene.home[target]!==node).map(target=>({node,target})));
-  if(needed.some(({node,target})=>!answers?.[node]?.[target]))return {complete:false,ok:false,message:'Сначала выберите направления ко всем удалённым сетям, затем проверьте весь проект.'};
+  const errors={};let complete=true;
+  for(const {node,target} of needed){
+    const next=answers?.[node]?.[target],key=`${node}:${target}`;
+    if(!next){errors[key]='Выберите соседа для этого направления.';complete=false;}
+    else if(!scene.neighbors[node].some(n=>n.node===next))errors[key]='Выбранный сосед недоступен: проверьте, есть ли линия и не отключена ли она.';
+  }
+  if(Object.keys(errors).length)return {complete,ok:false,message:'Проверьте отмеченные направления.',errors};
   const checks=needed.map(({node,target})=>({node,target,...meshPath(answers,node,target,variant,failed)}));
-  if(checks.some(c=>!c.delivered))return {complete:true,ok:false,message:'Сеть пока работает не полностью. Проверьте проект целиком: соседство, циклы и обратные направления.'};
+  for(const c of checks.filter(c=>!c.delivered)){
+    const node=c.path.at(-1),start=c.path.indexOf(node);
+    for(const n of c.path.slice(start,-1))errors[`${n}:${c.target}`]=`Путь к сети ${c.target} попадает в цикл. Проверьте следующие узлы на замкнутом участке.`;
+  }
+  if(Object.keys(errors).length)return {complete:true,ok:false,message:'Отмеченные направления образуют цикл. Проследите путь отдельно к каждой LAN, включая обратное направление.',errors};
   const forward=meshPath(answers,'R1','B',variant,failed),reverse=meshPath(answers,'R5','A',variant,failed);
   return {complete:true,ok:true,message:failed?'Обход работает: все маршрутизаторы достигают обеих LAN, обмен A ↔ B восстановлен.':'Проект работает: все маршрутизаторы достигают обеих LAN, A и B обмениваются пакетами.',checks,forward:['A',...forward.path],reverse:['B',...reverse.path]};
 }

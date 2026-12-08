@@ -67,21 +67,28 @@ function trace(scene,source,target,routes){
 }
 export function checkChange(step,answers,variant=1){
   const scene=sceneSettings(variant,step),s=scene.settings,network=scene.networkFixed?scene.targetNetwork:String(answers.network??'').trim(),next=String(answers.next??'').trim();
-  if(!network||!next)return {complete:false,ok:false,message:'Заполните всю запись маршрута, затем проверьте изменение.'};
-  const failure={complete:true,ok:false,message:'Условия задачи пока не выполнены. Проверьте запись и её назначение целиком.'};
-  if(!parseNetwork(network)||ipv4(next)===null||network!==scene.targetNetwork)return failure;
-  const neighbors=scene.editRouter==='R2'?[{ip:s.r1to2,out:'r1'},{ip:s.r3to2,out:'r3'}]:[{ip:s.r2to1,out:'r2'},...(scene.hasR3?[{ip:s.r3to1,out:'r3'}]:[])],neighbor=neighbors.find(n=>n.ip===next);if(!neighbor)return failure;
+  const errors={};
+  if(!network)errors.network='Введите сеть назначения в формате адрес/префикс.';
+  else if(!parseNetwork(network))errors.network=/^\d{1,3}(?:\.\d{1,3}){3}\/\d+$/.test(network)&&ipv4(network.split('/')[0])!==null&&Number(network.split('/')[1])<=32?'Укажите адрес начала блока: биты узла после префикса должны быть нулевыми.':'Нужны IPv4-адрес и префикс от 0 до 32 через /.';
+  else if(network!==scene.targetNetwork)errors.network='Укажите адрес начала сети назначения с её префиксом. Адрес компьютера и общая запись не заменяют требуемую сеть.';
+  if(!next)errors.next='Введите IP следующего узла.';
+  else if(ipv4(next)===null)errors.next='Нужен IPv4-адрес из четырёх чисел от 0 до 255, без /префикса.';
+  const failure=(message,field='next')=>({complete:Boolean(network&&next),ok:false,message,errors:{[field]:message}});
+  if(Object.keys(errors).length)return {complete:Boolean(network&&next),ok:false,message:'Проверьте отмеченные поля.',errors};
+  const neighbors=scene.editRouter==='R2'?[{ip:s.r1to2,out:'r1'},{ip:s.r3to2,out:'r3'}]:[{ip:s.r2to1,out:'r2'},...(scene.hasR3?[{ip:s.r3to1,out:'r3'}]:[])],neighbor=neighbors.find(n=>n.ip===next);
+  if(!neighbor)return failure('Следующий узел — адрес соседнего маршрутизатора на общей линии. Не указывайте свой интерфейс или конечный компьютер.');
+  if(scene.failedDirect&&neighbor.out==='r2')return failure('Прямая линия R1–R2 отключена. Выберите соседа на работающей резервной линии.');
   const routes=structuredClone(scene.routes);
   if(scene.networkFixed){const row=routes[scene.editRouter].find(r=>r.network===scene.targetNetwork);row.next=next;row.out=neighbor.out;}
   else routes[scene.editRouter].push({network,next,out:neighbor.out});
   const forward=trace(scene,'A',scene.target,routes),reverse=trace(scene,scene.target,'A',routes);
-  if(!forward.delivered||!reverse.delivered)return failure;
-  if(scene.stage>=3&&forward.path.join(' ')!==`A R1 R3 R2 ${scene.target}`)return failure;
-  if(scene.stage===4&&reverse.path.join(' ')!=='B R2 R1 A')return failure;
+  if(!forward.delivered||!reverse.delivered)return failure('Проверьте путь запроса и обратный маршрут: пакет должен достигать получателя и возвращаться к A.');
+  if(scene.stage>=3&&forward.path.join(' ')!==`A R1 R3 R2 ${scene.target}`)return failure('Связь есть, но путь запроса не соответствует условию: он должен проходить через R3.');
+  if(scene.stage===4&&reverse.path.join(' ')!=='B R2 R1 A')return failure('Ответ должен идти от R2 напрямую к R1. Проверьте следующий узел обратного маршрута.');
   const exchanges=[];
   if(scene.stage>=5){
     const other=scene.stage===5?'C':'B',f=trace(scene,'A',other,routes),r=trace(scene,other,'A',routes);
-    if(!f.delivered||!r.delivered||f.path.join(' ')!==(scene.stage===5?'A R1 R2 C':'A R1 R3 R2 B'))return failure;
+    if(!f.delivered||!r.delivered||f.path.join(' ')!==(scene.stage===5?'A R1 R2 C':'A R1 R3 R2 B'))return failure('Проверьте второй поток: более конкретная запись должна направлять B через R3, а общая — сохранять требуемый путь к C.');
     exchanges.push({target:other,forward:f.path,reverse:r.path});
   }
   return {complete:true,ok:true,message:scene.stage>=5?'Обмен с B и C проверен в обе стороны.':'Компьютеры обмениваются пакетами в обе стороны.',forward:forward.path,reverse:reverse.path,exchanges};

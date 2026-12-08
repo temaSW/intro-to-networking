@@ -1,3 +1,4 @@
+import {applyFeedback} from './ip-routing-feedback.js';
 import {MESH_NODES,meshScene,checkMesh,chooseMeshFailure} from './ip-routing-mesh-model.js';
 
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -44,7 +45,7 @@ export function mountMesh(root){
     const diagram=el('div',null,'iprm-map');diagram.append(figure(scene,state[resultField]));root.append(diagram);
     const form=el('form');form.noValidate=true;form.dataset.meshForm='';const cards=el('div',null,'iprm-router-cards'),verdict=el('div',null,'iprm-verdict');
     function showResult(){
-      const r=state[resultField];verdict.replaceChildren();const status=el('p',r?.message??'Составьте все направления, затем проверьте весь проект.');status.setAttribute('role','status');status.dataset.meshStatus=r?(r.ok?'correct':r.complete?'incorrect':'incomplete'):'draft';verdict.append(status);
+      const r=state[resultField];applyFeedback(form,r);verdict.replaceChildren();const status=el('p',r?.message??'Составьте все направления, затем проверьте весь проект.');status.setAttribute('role','status');status.dataset.meshStatus=r?(r.ok?'correct':r.complete?'incorrect':'incomplete'):'draft';verdict.append(status);
       if(r?.ok&&Array.isArray(r.forward)&&Array.isArray(r.reverse)){
         verdict.append(el('p',`Запрос: ${r.forward.join(' → ')}`),el('p',`Ответ: ${r.reverse.join(' → ')}`));
         if(!repairing){const fail=button(state.failed?'Продолжить обход отключённой линии':'Отключить одну из используемых линий',()=>{const id=chooseMeshFailure(answers,variant);if(!id)return;state.base=structuredClone(answers);if(state.failed!==id||!state.repair){state.repair=structuredClone(answers);state.repairResult=null;}state.failed=id;state.phase='repair';persist();render();});fail.dataset.meshFail='';const actions=el('div',null,'iprs-actions');actions.append(fail);verdict.append(actions);}
@@ -54,7 +55,7 @@ export function mountMesh(root){
     function changed(){state[field]=answers;state[resultField]=null;if(!repairing){state.failed=null;state.repairResult=null;state.repair={};}persist();showResult();diagram.querySelectorAll('.iprm-verified').forEach(e=>e.remove());}
     for(const node of MESH_NODES){const card=el('fieldset',null,'iprm-router');card.append(el('legend',node));for(const target of ['A','B']){
       if(scene.home[target]===node){card.append(el('p',`Сеть ${target}: ${scene.networks[target]} подключена непосредственно.`,'iprm-local'));continue;}
-      const label=el('label');label.append(el('span',`К сети ${target}`),el('code',scene.networks[target]));const select=el('select');select.setAttribute('aria-label',`${node}: к сети ${target}`);select.dataset.meshNode=node;select.dataset.meshTarget=target;select.append(new Option('Выберите соседа…',''));
+      const label=el('label');label.append(el('span',`К сети ${target}`),el('code',scene.networks[target]));const select=el('select');select.setAttribute('aria-label',`${node}: к сети ${target}`);select.dataset.feedbackKey=`${node}:${target}`;select.dataset.meshNode=node;select.dataset.meshTarget=target;select.append(new Option('Выберите соседа…',''));
       for(const neighbor of all.neighbors[node]){const available=scene.neighbors[node].some(n=>n.node===neighbor.node),option=new Option(`${neighbor.node} · ${neighbor.ip}${available?'':' (отключена)'}`,neighbor.node);option.disabled=!available;select.append(option);}
       select.value=answers[node]?.[target]??'';select.addEventListener('change',()=>{answers[node]={...(answers[node]??{}),[target]:select.value};changed();});label.append(select);card.append(label);
     }cards.append(card);}form.append(cards);
