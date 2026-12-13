@@ -60,6 +60,8 @@ website:
         href: practice/index.qmd
       - text: "Лабораторные"
         href: labs/index.qmd
+      - text: "Экзамен"
+        href: exam/index.qmd
       - text: "Справочник"
         href: reference/index.qmd
 

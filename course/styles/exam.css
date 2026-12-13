@@ -1,0 +1,8 @@
+/* Keep task tables readable within their keyboard-accessible scroll regions. */
+#problems .table-responsive table {
+  min-width: 32rem;
+}
+
+#problem-13 .table-responsive table {
+  min-width: 48rem;
+}
