@@ -26,6 +26,7 @@ project:
 
 website:
   title: "ОПИСиС"
+  favicon: assets/favicon.svg
   description: "Новая версия курса"
   site-url: https://temasw.github.io/intro-to-networking/
   search: true
