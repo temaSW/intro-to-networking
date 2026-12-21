@@ -3,6 +3,17 @@ import {createProject,addDevice,connectDevices,nodeById,hostPath,edgePhysics} fr
 
 import {devices as catalog,lines,lineCost,antennas,connect,remove} from './equipment-lab-model.js';
 
+export const variants=[
+  {id:1,name:'Общий контроль',budget:120,fps:2,error:0.1,ageMs:200,fade:false},
+  {id:2,name:'Экономичный пост',budget:40,fps:2,error:0.2,ageMs:450,fade:false},
+  {id:3,name:'Пост в непогоду',budget:55,fps:2,error:0.1,ageMs:450,fade:true},
+  {id:4,name:'Аварийный датчик',budget:65,fps:2,error:0.02,ageMs:80,fade:true},
+  {id:5,name:'Наблюдение за движением',budget:60,fps:5,error:0.2,ageMs:200,fade:false},
+  {id:6,name:'Быстрые измерения',budget:90,fps:5,error:0.1,ageMs:90,fade:false},
+  {id:7,name:'Видеопост в непогоду',budget:85,fps:5,error:0.2,ageMs:400,fade:true},
+  {id:8,name:'Диспетчерский контроль',budget:95,fps:5,error:0.02,ageMs:120,fade:true}
+];
+
 export const devices={...catalog,
   radio:{title:'Радиомодем',kind:'radio',ports:1,cost:0},
   optical:{title:'Терминал',kind:'optical',ports:1,cost:0}

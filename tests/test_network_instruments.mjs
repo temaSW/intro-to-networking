@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initial,add,connect,testNetwork} from '../course/interactives/equipment-lab-model.js';
-import {record,placeKit,cable,removePart,cost} from '../course/interactives/network-instruments-model.js';
+import {variants,record,placeKit,cable,removePart,cost} from '../course/interactives/network-instruments-model.js';
 
 test('Kits can be placed before cabling, linked at the relay and removed as a pair',()=>{
   const p=initial();
@@ -93,5 +93,41 @@ test('Observers do not alter delivery or loss statistics, including for TCP',()=
     assert.ok(Math.abs(r.ports[2].rf.rx-(12+24-100-20*Math.log10(4)-(mode==='fade'?8:0)))<1e-8);
     assert.ok(r.ports[3].flows['background-UDP-up'].count>0);
     if(mode==='fast')assert.ok(r.ports[2].flows['control-TCP-down'].count>0);
+  }
+});
+
+test('All eight assignments have a feasible design with the same equipment in every required mode',()=>{
+  const designs=[
+    ['adc10','managed','b',12,10],
+    ['adc8','basic','b',12,10],
+    ['adc10','basic','b',18,10],
+    ['adc12','managed','b',18,20],
+    ['adc8','basic','d',18,10],
+    ['adc10','managed','d',18,20,'f4'],
+    ['adc8','basic','d',18,10,'f4'],
+    ['adc12','managed','d',18,10,'f4']
+  ];
+  assert.deepEqual(variants.map(v=>v.id),[1,2,3,4,5,6,7,8]);
+  for(const v of variants){
+    const [adc,model,radio,gain,hz,fiber]=designs[v.id-1];
+    const p={...initial(),fps:v.fps,hz,packet:v.id===6?1400:1000};
+    const io=add(p,adc,'object'),sw=add(p,model,'object');
+    placeKit(p,radio,fiber?'object-relay':'object-center',gain);
+    if(fiber)placeKit(p,fiber);
+    const [r,f]=p.edges;
+    cable(p,'sensor',io);
+    cable(p,io,sw);
+    cable(p,'camera',sw);
+    cable(p,sw,r.a);
+    if(fiber)cable(p,r.b,f.a);
+    cable(p,(f??r).b,'center');
+    for(const mode of v.fade?['normal','fade']:['normal']){
+      const m=record(p,mode);
+      const label='Variant '+v.id+' '+mode;
+      assert.ok(m.price<=v.budget,label+' price '+m.price);
+      assert.ok(m.fps>=v.fps,label+' fps '+m.fps);
+      assert.ok(m.adc.hz>8 && m.adc.error<=v.error,label+' ADC');
+      assert.ok(Number.isFinite(m.age)&&m.age<=v.ageMs,label+' age '+m.age);
+    }
   }
 });

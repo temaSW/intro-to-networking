@@ -1,7 +1,7 @@
-import {sites,lines,antennas,modes,initial,add,replaceDevice,lineCost,radioRate,threshold} from './equipment-lab-model.js';
+import {sites,lines,antennas,modes as labModes,initial,add,replaceDevice,lineCost,radioRate,threshold} from './equipment-lab-model.js';
 import {deviceGlyph,orthogonalWire,wirePath,pointAlong} from './telecom-builder-drawing.js?v=6';
 import {drawScene} from './remote-system-visuals.js?v=20261220-2';
-import {record,devices,cost,placeKit,cable,removePart} from './network-instruments-model.js';
+import {variants,record,devices,cost,placeKit,cable,removePart} from './network-instruments-model.js?v=8variants';
 
 const root=document.querySelector('[data-equipment-lab]');
 const $=s=>root.querySelector(s);
@@ -17,9 +17,13 @@ const card=(action,kind,title,desc,price)=>`<button type="button" data-do="${act
 const product=(id,d)=>card('add:'+id,d.kind,d.title,d.bits?d.bits+' бит · аналог → Ethernet':
   id==='managed'?'4 порта · метка приоритета':'4 порта · общая очередь',d.cost);
 const kit=(id,l)=>card((id==='local'?'line:':'kit:')+id,l.band?'radio':l.capacity?'optical':'io',id==='local'?l.title:'＋ '+l.title,passport(l),l.cost);
+const modes={normal:labModes.normal,fade:labModes.fade};
 const tabs=['Сборка','Справочник','Испытания и приборы','Сравнение'];
 root.innerHTML=`
-<div class="sd-note"><strong>Требования центра</strong> · камера 320 × 240, 8 бит/пиксель, от 2 пригодных кадров/с. Датчик 0..100, полоса до 4 Гц, ошибка квантования ≤ 0,1. Возраст измерений ≤ 200 мс.</div>
+<div class="sd-note ni-task">
+${pick('Вариант задания','variant',Object.fromEntries(variants.map(v=>[v.id,'№'+v.id+' · '+v.name])))}
+<div id="ni-requirements" aria-live="polite"></div>
+</div>
 <nav class="sd-row" aria-label="Рабочее место">${tabs.map((t,i)=>button('tab:'+i,t)).join('')}<strong id="el-total"></strong></nav>
 <section data-section="0">
 <section class="sd-note">
@@ -89,14 +93,34 @@ ${pick('Условия опыта','mode',modes)}
 <div id="el-warning" role="alert"></div><div id="el-result"></div>
 </section>
 <section data-section="3" hidden><h2>Сравнение решений</h2>
-<p>Испытайте более дешёвую замену в тех же условиях. Если она работает, продолжите поиск. Затем измените условия и проверьте запас выбранной сети. Каждая строка хранит схему и показания приборов.</p>
+<p>Испытайте более дешёвую замену в тех же условиях. Если она работает, продолжите поиск. Сверьте результаты с требованиями своего задания. Каждая строка хранит схему и показания приборов.</p>
 <div id="el-history"></div>
-${note('conclusion','Какой вариант вы рекомендуете? Сопоставьте показания приборов с заданием. Укажите номера опытов и разницу в цене.')}
+${note('conclusion','Какую схему вы рекомендуете? Сопоставьте показания приборов с заданием. Укажите номера опытов и разницу в цене.')}
 <div class="sd-row">${button('tab:0','К схеме')}${button('save','Скачать протокол JSON',true)}</div><div id="el-save-info" role="status"></div>
 </section>`;
 
-let p=initial(), selected=null, tool=null, first=null;
-const undo=[],history=[];
+let p,undo,history,variant,selected=null,tool=null,first=null;
+const workspaces=new Map();
+function openVariant(v){
+  if(variant)workspaces.set(variant.id,{p,undo,history,mode:$('#el-mode').value,conclusion:$('#el-conclusion').value});
+  variant=v;
+  const saved=workspaces.get(v.id);
+  p=saved?.p??initial();
+  undo=saved?.undo??[];
+  history=saved?.history??[];
+  clear();
+  $('#el-variant').value=v.id;
+  $('#el-mode').value=saved?.mode??'normal';
+  $('#el-conclusion').value=saved?.conclusion??'';
+  for(const id of ['el-warning','el-result','el-save-info','el-history','el-bill'])$('#'+id).replaceChildren();
+  $('#ni-requirements').innerHTML=`<strong>Бюджет до ${v.budget} ед.</strong> · Камера 320 × 240, 8 бит/пиксель. Частота пригодных кадров ≥ <b>${v.fps} кадр/с</b>.<br>
+    Диапазон датчика от 0 до 100, полоса до 4 Гц. Ошибка квантования ≤ <b>${fmt(v.error)}</b>. Возраст измерений ≤ <b>${v.ageMs} мс</b>.<br>
+    ${v.fade?'Проверьте одну и ту же схему в штатном режиме и при затухании +8 дБ. Требования действуют в обоих режимах.':'Требования действуют в штатном режиме. Для проверки запаса можно добавить затухание +8 дБ.'}`;
+  message('Нажмите на радио или оптику в каталоге, чтобы поставить пару на схему. Соединяйте приборы кнопкой «Подключить».');
+  render();
+  bill();
+  compare();
+}
 const node=id=>p.nodes.find(n=>n.id===id);
 const label=n=>n.kit?devices[n.type].title+' №'+n.id.slice(1):devices[n.type].title+(devices[n.type].cost?' №'+n.id.slice(1):'');
 const describe=e=>`${label(node(e.a))} ↔ ${label(node(e.b))} · ${e.analog?'Аналог':e.type==='local'?'Ethernet':lines[e.type].title}${e.gain?' · '+e.gain+' дБи':''}`;
@@ -163,7 +187,7 @@ function diagram(){
 
 function render(){
   const price=cost(p);
-  $('#el-total').textContent=price+' / 120 ед.';
+  $('#el-total').textContent=price+' / '+variant.budget+' ед.';
 
   $('[data-do=undo]').disabled=!undo.length;
   for(const k of settings)$('#el-'+k).value=p[k];
@@ -239,8 +263,9 @@ function instruments(el,entry,number){
     const e=project.edges.find(e=>e.id===port.id);
     return '№'+e.id.slice(1)+' · '+name(e.a)+' ↔ '+name(e.b)+' · '+port.title;
   }
-  const tabs=['Камера','Осциллограф','Анализатор трафика','Радиолиния','Очередь'];
-  el.innerHTML=`<h2>Опыт №${number} · ${modes[r.mode]} · ${r.price} ед.</h2>
+  const modes={normal:labModes.normal,fade:labModes.fade};
+const tabs=['Камера','Осциллограф','Анализатор трафика','Радиолиния','Очередь'];
+  el.innerHTML=`<h2>Вариант №${variant.id} · Опыт №${number} · ${modes[r.mode]} · ${r.price} ед.</h2>
     <div class="sd-row ni-buttons">${tabs.map((t,i)=>`<button type="button" data-meter="${i}">${t}</button>`).join('')}</div>
     <label class="ni-point">Точка измерения<select></select></label>
     <div class="ni-screen"></div>
@@ -361,10 +386,10 @@ function compare(){
 function save(){
   const conclusion=$('#el-conclusion').value.trim();
   if(!history.length||!conclusion){$('#el-save-info').textContent='Проведите хотя бы один опыт и запишите вывод.';return;}
-  const report={title:'Сеть для удалённого объекта',devices,lines,antennas,modes,history,conclusion};
+  const report={title:'Сеть для удалённого объекта',variant,devices,lines,antennas,modes,history,conclusion};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
-  link.download='network-instruments.json';
+  link.download='network-instruments-'+variant.id+'.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   $('#el-save-info').textContent='В протокол включено опытов: '+history.length+'.';
@@ -454,6 +479,12 @@ for(const k of settings)$('#el-'+k).onchange=e=>{
 $('#ni-a').onchange=e=>{first=e.target.value||null;diagram();};
 $('#el-gain').onchange=render;
 $('#el-mode').onchange=()=>$('#el-result').replaceChildren();
-message('Нажмите на радио или оптику в каталоге, чтобы поставить пару на схему. Соединяйте приборы кнопкой «Подключить».');
-render();
+const variantById=id=>variants.find(v=>v.id===Number(id))??variants[0];
+$('#el-variant').onchange=e=>{
+  openVariant(variantById(e.target.value));
+  const url=new URL(location.href);
+  url.searchParams.set('variant',variant.id);
+  window.history.replaceState(window.history.state,'',url);
+};
+openVariant(variantById(new URL(location.href).searchParams.get('variant')));
 root.querySelector('nav button').setAttribute('aria-current','step');

@@ -14,3 +14,5 @@
 .ni-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem}
 .ni-rules p,.ni-rules + p{margin:0}
 .ni-rules + p{margin-top:.75rem;border-top:1px solid var(--edge);padding-top:.6rem}
+.ni-task{display:grid;grid-template-columns:minmax(16rem,22%) 1fr;gap:1rem;align-items:center}
+@media(max-width:850px){.ni-task{grid-template-columns:1fr;gap:.6rem}}
