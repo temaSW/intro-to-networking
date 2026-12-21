@@ -1,0 +1,16 @@
+[data-equipment-lab] :is(#el-result,#ni-archive){scroll-margin-top:5rem}
+[data-equipment-lab] .ni-buttons{border-top:1px solid var(--edge);padding-top:.75rem}
+.ni-screen{margin:.8rem 0 1.1rem;padding:1rem;background:var(--wash);border-left:3px solid var(--sd)}
+.ni-trace output{display:block;font-variant-numeric:tabular-nums;min-height:1.75rem}
+.ni-time{display:grid;grid-template-columns:1fr 6rem;gap:1rem;align-items:end}
+[data-equipment-lab] .ni-trace input[type=range]{padding:0;accent-color:var(--sd)}
+[data-equipment-lab] .ni-trace svg{max-height:300px;min-width:540px}
+.ni-trace{overflow-x:auto}
+[data-equipment-lab] [data-section="1"] p{max-width:85ch;line-height:1.6}
+[data-equipment-lab] [data-section="1"] details{padding:.35rem 0}
+[data-equipment-lab] [data-section="1"] summary{font-size:1.05rem}
+[data-equipment-lab] .ni-point{max-width:44rem}
+#ni-connect{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end;margin-bottom:1rem}
+.ni-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem}
+.ni-rules p,.ni-rules + p{margin:0}
+.ni-rules + p{margin-top:.75rem;border-top:1px solid var(--edge);padding-top:.6rem}

@@ -1,0 +1,36 @@
+body.equipment-lab-page #quarto-content{display:block;width:min(95vw,1380px);margin-inline:auto}
+[data-equipment-lab]{--panel:var(--bs-body-bg,Canvas)}
+[data-equipment-lab] nav{scroll-margin-top:5rem}
+.el-work{display:grid;grid-template-columns:minmax(15rem,22%) minmax(0,1fr);gap:1.25rem}
+.el-menu{border-right:1px solid var(--edge);padding-right:1rem}
+[data-equipment-lab] .el-menu h3{margin:.5rem 0}
+[data-equipment-lab] .el-menu button{display:flex;align-items:center;text-align:left;width:100%;margin:.28rem 0;padding:.38rem .55rem;gap:.45rem}
+.el-menu button span{flex:1}
+[data-equipment-lab] .el-menu button svg{width:1.75rem;height:1.75rem;color:var(--sd);margin:0}
+[data-equipment-lab] [aria-pressed=true]{color:var(--sd);background:var(--wash);border-color:var(--sd)}
+.el-stage{min-width:0}
+.el-scroll{border:1px solid var(--edge);overflow-x:auto;background:var(--wash);border-radius:.5rem}
+[data-equipment-lab] #el-map{max-height:none;min-width:760px;margin:0}
+#el-map text{fill:currentColor;font:21px system-ui}
+#el-map .el-sub{font-size:18px}
+#el-map .el-zone{font-weight:600;letter-spacing:.02em}
+#el-map [data-node]{cursor:pointer;color:var(--sd)}
+#el-map [data-node] rect.el-box{fill:var(--panel);stroke:var(--edge);stroke-width:2}
+#el-map [data-node] text{fill:var(--ink,var(--bs-body-color));font-size:18px;font-weight:600}
+#el-map [data-node]:is(:focus,:hover,[aria-pressed=true]) rect.el-box{stroke:currentColor;stroke-width:4}
+#el-map [data-node]:focus{outline:none}
+#el-map .el-wire{stroke:currentColor;stroke-width:3;fill:none;stroke-linejoin:round}
+#el-map .el-rf{stroke:var(--sd);stroke-dasharray:10 6;stroke-width:4}
+#el-map .el-opt{stroke:var(--sd);stroke-width:6}
+.el-link{display:flex;gap:.6rem;align-items:center;border-bottom:1px solid var(--edge);padding:.35rem 0;font-size:.92em;flex-wrap:wrap}
+.el-link span{flex:1;min-width:10rem}
+[data-equipment-lab] .el-link button{padding:.2rem .55rem}
+[data-equipment-lab] #el-status{min-height:3.4rem;scroll-margin-top:6rem}
+[data-equipment-lab] [data-section]{scroll-margin-top:5rem}
+[data-equipment-lab] .el-menu small{font-size:.8rem}
+[data-equipment-lab] .el-tool{padding:1rem 0;border-top:1px solid var(--edge)}
+.el-tool output{display:block;margin:.7rem 0;color:var(--sd);font-weight:600}
+.el-tool input:invalid:not(:placeholder-shown){border-color:var(--edge)}
+[data-equipment-lab] .el-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.9rem}
+[data-equipment-lab] blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.el-work{grid-template-columns:1fr}.el-menu{border:0;padding:0}.el-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.3rem}.el-menu button{margin:0}}
