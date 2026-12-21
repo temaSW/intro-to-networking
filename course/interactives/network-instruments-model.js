@@ -195,9 +195,15 @@ export function record(p,mode='normal'){
   }
   sim.advance(5);
   sim.readAge();
-  const samples=[];
+  const samples=[],playback=[];
   for(let i=0;i<=500;i++){
     if(i)sim.advance(.01);
+    // Keep only changes to the receiver display, including the frame held at 5 s.
+    const shown=sim.lastFrame;
+    if(shown && shown.id!==playback.at(-1)?.id){
+      const {received,...snapshot}=shown;
+      playback.push({...snapshot,showFan:false});
+    }
     for(const port of sim.ports.values()){
       const n=sim.depth(port);
       port.queue.push(n);
@@ -206,12 +212,11 @@ export function record(p,mode='normal'){
     samples.push([sim.signal(),sim.lastTelemetry?.value??null,ageOf(sim)]);
   }
   sim.readAge();
-  const frame=sim.lastFrame?{...sim.lastFrame,showFan:false}:null;
-  if(frame)delete frame.received;
+  const frame=playback.at(-1)??null;
   const age=sim.gap?null:sim.peak;
   sim.advance(1);
   const video=sim.video.sort((a,b)=>a.time-b.time);
-  return {mode,price:cost(p),age,samples,frame,video,
+  return {mode,price:cost(p),age,samples,frame,video,playback,
     fps:video.filter(f=>f.received/f.parts>=.95).length/5,
     adc:io?{hz:p.hz,bits:io.config.sensorBits,error:50/(2**io.config.sensorBits-1)}:null,
     ports:[...sim.ports.values()].map(({keys,...port})=>port)};

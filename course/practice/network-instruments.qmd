@@ -15,7 +15,7 @@ format:
 
 ```{=html}
 <div data-system-design data-equipment-lab><noscript>Для сборки и испытаний включите JavaScript.</noscript></div>
-<script type="module" src="../interactives/network-instruments-ui.js?v=8variants"></script>
+<script type="module" src="../interactives/network-instruments-ui.js?v=camera1"></script>
 ```
 
 <details>

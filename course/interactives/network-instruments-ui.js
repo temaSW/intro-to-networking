@@ -1,7 +1,7 @@
 import {sites,lines,antennas,modes as labModes,initial,add,replaceDevice,lineCost,radioRate,threshold} from './equipment-lab-model.js';
 import {deviceGlyph,orthogonalWire,wirePath,pointAlong} from './telecom-builder-drawing.js?v=6';
 import {drawScene} from './remote-system-visuals.js?v=20261220-2';
-import {variants,record,devices,cost,placeKit,cable,removePart} from './network-instruments-model.js?v=8variants';
+import {variants,record,devices,cost,placeKit,cable,removePart} from './network-instruments-model.js?v=camera1';
 
 const root=document.querySelector('[data-equipment-lab]');
 const $=s=>root.querySelector(s);
@@ -255,6 +255,43 @@ const table=(head,rows)=>'<div class="sd-scroll"><table><thead><tr>'+head.map(t=
   '</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const age=r=>r.age===null?'нет данных':fmt(r.age,3)+' мс';
 const flowNames={video:'Видео',sensor:'Измерения',background:'Фон',control:'Служебные'};
+function cameraPlayback(screen,frames,fps){
+  const [source,target]=screen.querySelectorAll('canvas');
+  const slider=screen.querySelector('input'),toggle=screen.querySelector('button');
+  const clock=screen.querySelector('output');
+  let request=null,start;
+  function paint(ms){
+    const time=ms/1000;
+    slider.value=ms;
+    clock.value=time.toFixed(2).replace('.',',')+' с';
+    drawScene(source,{time:Math.floor(time*fps)/fps,showFan:false});
+    const frame=frames.findLast(f=>f.arrived<=time+1e-8);
+    drawScene(target,frame,'Нет кадра',{ink:'#253443',bg:'#e0ebed'});
+  }
+  function pause(){
+    cancelAnimationFrame(request);
+    request=null;
+    toggle.textContent=slider.valueAsNumber===10000?'Повторить':'Продолжить';
+  }
+  function tick(now){
+    if(!source.isConnected||source.closest('[hidden]'))return pause();
+    const ms=Math.min(10000,Math.round((now-start)/10)*10);
+    paint(ms);
+    if(ms===10000)return pause();
+    request=requestAnimationFrame(tick);
+  }
+  function play(){
+    if(slider.valueAsNumber===10000)paint(5000);
+    start=performance.now()-slider.valueAsNumber;
+    toggle.textContent='Пауза';
+    request=requestAnimationFrame(tick);
+  }
+  toggle.onclick=()=>request===null?play():pause();
+  slider.oninput=()=>{pause();paint(slider.valueAsNumber);};
+  paint(5000);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+}
+
 function instruments(el,entry,number){
   const {metrics:r,project}=entry;
   const name=id=>label(project.nodes.find(n=>n.id===id));
@@ -279,19 +316,22 @@ const tabs=['Камера','Осциллограф','Анализатор тра
     if(meter===0){
       const frames=r.video;
       screen.innerHTML=`<div class="el-grid">
-      <figure><canvas></canvas><figcaption>Источник в 10 с</figcaption></figure>
-      <figure><canvas></canvas><figcaption>Последний кадр в центре к 10 с</figcaption></figure></div>
+      <figure><canvas></canvas><figcaption>Источник · камера</figcaption></figure>
+      <figure><canvas></canvas><figcaption>Центр · последний принятый кадр</figcaption></figure></div>
+      <div class="ni-playback">
+        <button type="button">Смотреть</button>
+        <input type="range" min="5000" max="10000" step="10" aria-label="Время опыта, мс">
+        <output></output>
+      </div>
       <p>Снято ${project.fps} кадр/с. Показано ${fmt(frames.length/5)} кадр/с. Пригодных ${fmt(r.fps)} кадр/с.
-      Задержка показа последнего кадра · ${r.frame?fmt((r.frame.arrived-r.frame.time)*1000,2)+' мс':'нет данных'}.</p>
+      Задержка последнего кадра к 10 с · ${r.frame?fmt((r.frame.arrived-r.frame.time)*1000,2)+' мс':'нет данных'}.</p>
       <details><summary>Покадровый журнал · съёмка с 5 до 10 с</summary>
       ${table(['Съёмка, с','Принято пакетов','Доля, %','До показа, мс'],
         Array.from({length:5*project.fps},(_,i)=>{
           const time=5+i/project.fps,f=frames.find(v=>Math.abs(v.time-time)<1e-6);
           return [fmt(time),...(f?[f.received+' / '+f.parts,fmt(100*f.received/f.parts),fmt(f.delay)]:['нет показа','—','—'])];
         }))}</details>`;
-      const [source,target]=screen.querySelectorAll('canvas');
-      drawScene(source,{time:10,width:320,height:240,showFan:false});
-      drawScene(target,r.frame,'Нет кадра',{ink:'#253443',bg:'#e0ebed'});
+      cameraPlayback(screen,r.playback,project.fps);
       return;
     }
     if(meter===1){

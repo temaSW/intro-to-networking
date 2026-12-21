@@ -16,3 +16,7 @@
 .ni-rules + p{margin-top:.75rem;border-top:1px solid var(--edge);padding-top:.6rem}
 .ni-task{display:grid;grid-template-columns:minmax(16rem,22%) 1fr;gap:1rem;align-items:center}
 @media(max-width:850px){.ni-task{grid-template-columns:1fr;gap:.6rem}}
+.ni-playback{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.ni-playback button{min-width:9rem}
+[data-equipment-lab] .ni-playback input[type=range]{flex:1 1 8rem;min-width:0;padding:0;accent-color:var(--sd)}
+.ni-playback output{min-width:4rem;font-variant-numeric:tabular-nums}

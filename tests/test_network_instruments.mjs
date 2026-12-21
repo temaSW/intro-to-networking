@@ -131,3 +131,15 @@ test('All eight assignments have a feasible design with the same equipment in ev
     }
   }
 });
+test('Camera replay holds the initial display and preserves missing packets through 10 s',()=>{
+  assert.deepEqual(record(initial()).playback,[]);
+  const {playback,frame}=record(setup());
+  assert.ok(playback.length>1 && playback[0].arrived<=5);
+  assert.ok(playback.some(f=>f.missing.length>0));
+  for(const [i,f] of playback.entries()){
+    assert.ok(f.time<=f.arrived && f.arrived<=10);
+    if(i)assert.ok(f.arrived>playback[i-1].arrived && f.time>playback[i-1].time);
+    assert.ok(!('received' in f));
+  }
+  assert.deepEqual(playback.at(-1),frame);
+});
