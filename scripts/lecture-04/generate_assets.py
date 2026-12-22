@@ -78,19 +78,24 @@ def mcs() -> None:
     with DATA.open(encoding="utf-8") as file:
         rows = [row for row in csv.DictReader(line for line in file if not line.startswith("#"))]
     left, right, top, bottom = 80, 850, 45, 430
-    x = lambda i: left + int(i) / 26 * (right - left)
+    step = (right - left) / len(rows)
+    x = lambda i: left + (int(i) + 0.5) * step
     y = lambda eta: bottom - float(eta) / 10 * (bottom - top)
     colors = {"2": "#dcecef", "4": "#c8e1c8", "6": "#fae2bc", "8": "#e4d4ee", "10": "#ffd3cf"}
     names = {"2": "QPSK", "4": "16-QAM", "6": "64-QAM", "8": "256-QAM", "10": "1024-QAM"}
     groups = [("2", 0, 2), ("4", 3, 5), ("6", 6, 14), ("8", 15, 22), ("10", 23, 26)]
     body = '<text x="80" y="28" class="title">Режимы MCS 5G NR: таблица 5.1.3.1-4</text>'
     for qm, start, end in groups:
-        a, b = x(start) - 12, x(end) + 12
-        body += f'<rect x="{a:.1f}" y="{top}" width="{b-a:.1f}" height="{bottom-top}" fill="{colors[qm]}"/><text x="{(a+b)/2:.1f}" y="{top+22}" text-anchor="middle" class="muted">{names[qm]}</text>'
+        a, b = x(start) - step / 2, x(end) + step / 2
+        body += f'<rect x="{a:.1f}" y="{top}" width="{b-a:.1f}" height="{bottom-top}" fill="{colors[qm]}"/><text x="{(a+b)/2:.1f}" y="{top+18}" text-anchor="middle" class="muted">{names[qm]}</text>'
     for eta in range(0, 11, 2):
         body += f'<line x1="{left}" y1="{y(eta):.1f}" x2="{right}" y2="{y(eta):.1f}" class="grid"/><text x="65" y="{y(eta)+5:.1f}" text-anchor="end" class="muted">{eta}</text>'
-    points = " ".join(f"{x(r['mcs_index']):.1f},{y(r['spectral_efficiency']):.1f}" for r in rows)
-    body += f'<polyline points="{points}" fill="none" stroke="{ACCENT}" stroke-width="3"/>'
+    stairs = [f"M{left} {y(rows[0]['spectral_efficiency']):.1f}"]
+    for i, row in enumerate(rows):
+        if i:
+            stairs.append(f"V{y(row['spectral_efficiency']):.1f}")
+        stairs.append(f"H{left + (i + 1) * step:.1f}")
+    body += f'<path d="{" ".join(stairs)}" fill="none" stroke="{ACCENT}" stroke-width="3"/>'
     for r in rows:
         body += f'<circle cx="{x(r["mcs_index"]):.1f}" cy="{y(r["spectral_efficiency"]):.1f}" r="4" fill="{ACCENT}"/>'
     body += f'<line x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}" class="axis"/><line x1="{left}" y1="{top}" x2="{left}" y2="{bottom}" class="axis"/>'
