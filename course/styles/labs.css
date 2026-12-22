@@ -15,7 +15,7 @@
   background: var(--surface);
 }
 
-.lab-page #quarto-document-content .lab-card h2 {
+.lab-page #quarto-document-content .lab-card :is(h2, h3) {
   margin-top: 0;
   padding-bottom: 0;
   border-bottom: 0;

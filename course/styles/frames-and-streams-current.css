@@ -1,0 +1,39 @@
+.frame-sheet .frame-sheet-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: stretch;
+}
+.frame-sheet-field {
+  flex: 1 1 7rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.frame-sheet-field b, .frame-sheet-field span { display: block; }
+.frame-sheet-field span { margin-top: .35rem; font-size: .9rem; color: var(--muted); }
+.frame-sheet-field.frame-sheet-payload { flex-grow: 2; background: var(--accent-soft); }
+.frame-sheet figcaption { margin-top: .8rem; color: var(--muted); font-size: .9rem; }
+@media (max-width: 575px) {
+  .frame-sheet-field { flex-basis: 8rem; }
+}
+
+.frame-tim-scroll { max-width: 100%; overflow-x: auto; margin: 1rem 0; }
+.frame-tim-scroll table { min-width: 40rem; }
+.frame-tim-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.frame-tim-scroll :is(th, td):first-child {
+  min-width: 12rem;
+  width: 12rem;
+  text-align: left;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.frame-tim-scroll :is(th, td):not(:first-child) { min-width: 3rem; text-align: center; white-space: nowrap; }
+.frame-tim-hint { display: none; }
+@media (max-width: 575px) {
+  .frame-tim-hint { display: block; color: var(--muted); font-size: .9rem; }
+}
